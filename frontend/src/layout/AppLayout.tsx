@@ -6,19 +6,24 @@ import { HeaderProvider } from "../contexts/HeaderContext";
 
 const LayoutContent = () => {
     return (
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-900 overflow-x-hidden">
             <AppSidebar />
             <AppHeader />
 
-            {/* Content area: header offset on all screens, sidebar offset on lg+ */}
-            <main className="pt-16 lg:pl-64">
-                <div className="p-4 sm:p-6">
-                    <Outlet />
+            {/* Layout grid: fixed header (h-16), fixed sidebar (w-72) */}
+            <div className="pt-16">
+                <div className="lg:pl-72">
+                    <main>
+                        <div className="p-6 sm:p-7 lg:p-8">
+                            <Outlet />
+                        </div>
+                    </main>
                 </div>
-            </main>
+            </div>
         </div>
     )
 }
+
 
 const AppLayout = () => {
     return (

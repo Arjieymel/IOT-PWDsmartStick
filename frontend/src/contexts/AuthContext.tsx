@@ -9,7 +9,6 @@ interface AuthContextType {
     logout: () => Promise<void>;
 }
 
-
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: FC<{ children: ReactNode }> = ({ children }) => {
@@ -21,20 +20,19 @@ export const AuthProvider: FC<{ children: ReactNode }> = ({ children }) => {
             const res = await AuthService.login({ username, password });
 
             if (res.status === 200) {
-                localStorage.setItem('token', res.data.token);
+                localStorage.setItem("token", res.data.token);
                 // Keep auth state as the backend user object.
                 setUser(res.data.user);
                 return res.data;
             }
 
-            console.error('Unexpected status error occurred during logging user in:', res.status);
+            console.error("Unexpected status error occurred during logging user in:", res.status);
             return null;
         } catch (error) {
-            console.error('Unexpected error occurred while logging user in:', error);
+            console.error("Unexpected error occurred while logging user in:", error);
             throw error;
         }
     };
-
 
     const logout = async () => {
         try {
@@ -42,9 +40,9 @@ export const AuthProvider: FC<{ children: ReactNode }> = ({ children }) => {
             // we still clear client auth state to prevent protected routes access.
             await AuthService.logout();
         } catch (error) {
-            console.warn('Logout API call failed; clearing client auth state anyway:', error);
+            console.warn("Logout API call failed; clearing client auth state anyway:", error);
         } finally {
-            localStorage.removeItem('token');
+            localStorage.removeItem("token");
             sessionStorage.clear();
             setUser(null);
         }
@@ -53,41 +51,52 @@ export const AuthProvider: FC<{ children: ReactNode }> = ({ children }) => {
     const checkAuth = async () => {
         setLoading(true);
 
-        const token = localStorage.getItem('token');
+        const token = localStorage.getItem("token");
+        console.log("[AuthContext] checkAuth start. tokenPresent=", !!token);
 
-        if (token) {
-            try {
-                const res = await AuthService.me();
-
-                if (res.status === 200) {
-
-                    setUser(res.data.user);
-
-                } else {
-                    setUser(null);
-                    localStorage.removeItem('token');
-                    console.error('Unexpected status error occurred during authentication check:', res.status);
-                }
-            } catch (error) {
-                setUser(null);
-                localStorage.removeItem('token');
-                console.error('Unexpected server error occurred during authentication check:', error);
-            }
-            setLoading(false);
-        } else {
+        if (!token) {
             setUser(null);
             setLoading(false);
+            return;
         }
 
+        try {
+            const res = await AuthService.me();
+            console.log("[AuthContext] /auth/me status=", res.status, "user=", res.data?.user);
+
+            if (res.status === 200) {
+                setUser(res.data.user);
+            } else {
+                console.warn("[AuthContext] /auth/me non-200; keeping token for now. status=", res.status);
+                // Avoid clearing token on weird/non-200 responses during hydration.
+                setUser(null);
+            }
+        } catch (error: any) {
+            const status = error?.response?.status;
+            const serverMessage = error?.response?.data?.message;
+            console.warn("[AuthContext] /auth/me failed.", { status, serverMessage, error });
+
+            // Important: only remove token when we are confident it is invalid.
+            // Keep token on transient errors (network/5xx) to prevent refresh loops.
+            if (status === 401) {
+                console.warn("[AuthContext] /auth/me returned 401 -> clearing token.");
+                localStorage.removeItem("token");
+            }
+
+            setUser(null);
+        } finally {
+            setLoading(false);
+        }
     };
 
     useEffect(() => {
-        checkAuth();
+        void checkAuth();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     return (
         <AuthContext.Provider value={{ user, loading, login, logout }}>
-            {!loading && children}
+            {children}
         </AuthContext.Provider>
     );
 };
@@ -95,7 +104,7 @@ export const AuthProvider: FC<{ children: ReactNode }> = ({ children }) => {
 export const useAuth = () => {
     const context = useContext(AuthContext);
     if (!context) {
-        throw new Error('useAuth must be used within an AuthProvider');
+        throw new Error("useAuth must be used within an AuthProvider");
     }
     return context;
 };

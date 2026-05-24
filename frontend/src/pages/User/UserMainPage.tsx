@@ -7,15 +7,11 @@ import DeleteUserFormModal from "./Components/DeleteUserFormModal";
 import EditUserFormModal from "./Components/EditUserFormModal";
 import UserList from "./Components/UserList";
 import { useAuth } from "../../contexts/AuthContext";
-import { Navigate } from "react-router-dom";
 
 const UserMainPage = () => {
-    const { user } = useAuth();
-    const role = (user?.role ?? "").toString().toLowerCase();
+    useAuth();
 
-    if (role !== 'admin') {
-        return <Navigate to="/logs" replace />;
-    }
+
     const {
         isOpen: isAddUserFormModalOpen,
         openModal: openAddUserFormModal,

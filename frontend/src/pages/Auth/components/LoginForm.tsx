@@ -66,14 +66,22 @@ const LoginForm: FC<LoginFormProps> = ({ message }) => {
             const res = await login(username, password) as any;
 
             const role = (res?.user?.role ?? "").toString().toLowerCase();
-            if (role === 'admin') {
-                navigate('/users');
-            } else if (role === 'user') {
-                navigate('/logs');
+            console.log("[LoginForm] login success user=", res?.user);
+            console.log("[LoginForm] role=", role);
+
+            if (role === "admin") {
+                console.log("[LoginForm] redirect reason=admin -> /dashboard");
+                navigate("/dashboard");
+            } else if (role === "user") {
+                console.log("[LoginForm] redirect reason=user -> /user-dashboard");
+                navigate("/user-dashboard");
             } else {
                 // Unknown/missing role fallback
-                navigate('/login');
+                console.warn("[LoginForm] redirect reason=unknown role -> /unauthorized", { role });
+                navigate("/unauthorized");
             }
+
+
 
         } catch (error: any) {
             if (error.response && error.response.status === 401) {

@@ -22,10 +22,11 @@ class LogsController extends Controller
             ->with('user')
             ->orderByDesc('timestamp');
 
-        // USER can only view their own logs; ADMIN can view all logs.
+        // ADMIN only. Kept role check here for defense-in-depth (routes should already enforce it).
         if (mb_strtolower((string) $role) !== 'admin') {
-            // user_id column in tbl_users is the app's canonical PK.
-            $query->where('user_id', (int) $user->user_id);
+            return response()->json([
+                'message' => 'Unauthorized'
+            ], 403);
         }
 
         $logs = $query->paginate($perPage);

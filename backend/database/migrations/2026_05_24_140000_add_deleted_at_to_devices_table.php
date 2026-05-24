@@ -1,0 +1,36 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::table('devices', function (Blueprint $table) {
+            // Recovery for environments where the devices table was created
+            // before soft deletes were added to the migration/model.
+            if (!Schema::hasColumn('devices', 'deleted_at')) {
+                // Use Laravel's soft deletes column definition.
+                $table->softDeletes();
+            }
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::table('devices', function (Blueprint $table) {
+            if (Schema::hasColumn('devices', 'deleted_at')) {
+                $table->dropSoftDeletes();
+            }
+        });
+    }
+};
+

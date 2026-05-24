@@ -5,6 +5,10 @@ use App\Http\Controllers\Api\GenderController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
+// IoT (admin-only) routes
+require __DIR__ . '/api_iot.php';
+
+
 /*
 |--------------------------------------------------------------------------
 | Public Routes
@@ -29,8 +33,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', 'logout');
     });
 
-    // Logs
-    Route::get('/logs', [App\Http\Controllers\Api\LogsController::class, 'index']);
+    // Logs (ADMIN ONLY)
+    Route::get('/logs', [App\Http\Controllers\Api\LogsController::class, 'index'])->middleware('admin');
 
     /*
     |--------------------------------------------------------------------------

@@ -75,8 +75,21 @@ class AuthController extends Controller
     }
 
    public function me(Request $request){
+        $user = $request->user();
+
+        if (!$user) {
+            return response()->json(['user' => null], 401);
+        }
+
+        $role = mb_strtolower((string) ($user->role ?? ''));
+        $normalizedRole = in_array($role, ['admin', 'user'], true) ? $role : null;
+
         return response()->json([
-            'user' => $request->user()->load(['gender'])
+            'user' => [
+                'id' => (int) ($user->user_id ?? $user->id),
+                'name' => (string) ($user->first_name ?? $user->username ?? ''),
+                'role' => $normalizedRole,
+            ]
         ], 200);
     }
 }
